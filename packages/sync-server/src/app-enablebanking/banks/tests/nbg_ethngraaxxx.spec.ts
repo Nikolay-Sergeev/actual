@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NbgEthngraaxxx } from '#app-enablebanking/banks/nbg_ethngraaxxx';
+import NbgEthngraaxxx from '#app-enablebanking/banks/nbg_ethngraaxxx';
 import type { EnableBankingTransaction } from '#app-enablebanking/services/enablebanking-service';
 
 const purchase = {

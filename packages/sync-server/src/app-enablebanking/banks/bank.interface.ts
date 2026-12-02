@@ -1,10 +1,24 @@
-import type { normalizeTransaction } from '#app-enablebanking/services/enablebanking-service';
+import type {
+  BankSyncTransaction,
+  EnableBankingTransaction,
+} from '#app-enablebanking/services/enablebanking-service';
 
-export type IBank = {
-  aspspNames: string[];
+export type EnableBankingAspsp = {
+  name?: string | null;
+  country?: string | null;
+};
+
+export type IEnableBankingBank = {
+  /**
+   * Returns whether this bank adapter handles the given ASPSP.
+   */
+  matches: (aspsp?: EnableBankingAspsp) => boolean;
 
   /**
-   * Returns a normalized transaction object.
+   * Normalizes a raw Enable Banking transaction.
    */
-  normalizeTransaction: typeof normalizeTransaction;
+  normalizeTransaction: (
+    tx: EnableBankingTransaction,
+    editedTransaction?: Partial<EnableBankingTransaction>,
+  ) => BankSyncTransaction;
 };

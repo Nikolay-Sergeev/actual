@@ -1,10 +1,12 @@
-import type { IBank } from './bank.interface';
-import { IntegrationBank as Fallback } from './integration-bank';
+import type { IEnableBankingBank } from './bank.interface';
+import IntegrationBank from './integration-bank';
 
 const PURCHASE_PREFIX = 'ΑΓΟΡΑ ';
 
-export const NbgEthngraaxxx = {
-  aspspNames: ['National Bank of Greece'],
+const NbgEthngraaxxx: IEnableBankingBank = {
+  matches(aspsp) {
+    return aspsp?.name === 'National Bank of Greece';
+  },
 
   /**
    * Corrects NBG purchases without transaction IDs:
@@ -13,7 +15,10 @@ export const NbgEthngraaxxx = {
    *
    * The filter matches missing IDs and the purchase prefix, not booking status.
    */
-  normalizeTransaction(transaction) {
+  normalizeTransaction(tx, editedTransaction) {
+    const transaction = editedTransaction
+      ? { ...tx, ...editedTransaction }
+      : tx;
     const [description, ...remainingRemittance] =
       transaction.remittance_information ?? [];
 
@@ -22,13 +27,12 @@ export const NbgEthngraaxxx = {
       transaction.transaction_id ||
       !description?.startsWith(PURCHASE_PREFIX)
     ) {
-      return Fallback.normalizeTransaction(transaction);
+      return IntegrationBank.normalizeTransaction(transaction);
     }
 
     // Preserve provider fields for bank sync field mapping and diagnostics.
     return {
-      ...Fallback.normalizeTransaction({
-        ...transaction,
+      ...IntegrationBank.normalizeTransaction(transaction, {
         credit_debit_indicator: 'DBIT',
         remittance_information: [
           description.slice(PURCHASE_PREFIX.length),
@@ -39,4 +43,6 @@ export const NbgEthngraaxxx = {
       remittance_information: transaction.remittance_information,
     };
   },
-} satisfies IBank;
+};
+
+export default NbgEthngraaxxx;
